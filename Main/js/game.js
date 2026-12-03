@@ -533,8 +533,10 @@ function renderGame() {
             : '';
 
         const bullsThrow = state.bullsThrows.find(t => t.playerIndex === idx);
-        const avg = p.dartsThrown > 0
-            ? (((state.startScore - p.score) / p.dartsThrown) * 3).toFixed(1)
+        const sPoints = p.matchStats.scoringPoints + (isCurrent ? state.turnScoringPoints : 0);
+        const sDarts = p.matchStats.scoringDarts + (isCurrent ? state.turnScoringDarts : 0);
+        const avg = sDarts > 0
+            ? ((sPoints / sDarts) * 3).toFixed(1)
             : '0.0';
         const cricketEff = p.dartsThrown > 0
             ? ((p.matchStats.cricketMarksHit / p.dartsThrown) * 100).toFixed(0)
