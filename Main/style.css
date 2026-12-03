@@ -1069,10 +1069,31 @@ select option:disabled {
     color: var(--accent);
 }
 
-@media (max-width: 540px) {
-    .records-grid {
-        grid-template-columns: 1fr;
-    }
+/* Horizontální posuvník u Cricketu, když je hodně hráčů */
+#cricket-board {
+    overflow-x: auto;
+    max-width: 100%;
+}
+
+.cricket-table {
+    width: 100%;
+    min-width: max-content;
+}
+
+.cricket-table th,
+.cricket-table td {
+    padding: 6px 8px;
+    white-space: nowrap;
+}
+
+/* Menší kolečka, aby se 8 hráčů vešlo co nejpohodlněji */
+.cricket-dots {
+    gap: 3px;
+}
+
+.cricket-dot {
+    width: 9px;
+    height: 9px;
 }
 
 /* =========================================================
@@ -1101,4 +1122,9 @@ button:focus-visible {
 select option:checked {
     color: #111;
     background: var(--accent) linear-gradient(0deg, var(--accent) 0%, var(--accent) 100%);
+}
+@media (max-width: 540px) {
+    .records-grid {
+        grid-template-columns: 1fr;
+    }
 }
