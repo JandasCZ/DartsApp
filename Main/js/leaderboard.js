@@ -9,6 +9,50 @@ function setLeaderboardTab(tab) {
     renderLeaderboard();
 }
 
+let leaderboardSort = {
+    x01: { col: 'wins', dir: 'desc' },
+    cricket: { col: 'wins', dir: 'desc' }
+};
+
+function handleLeaderboardSort(col) {
+    const mode = activeLeaderboardTab === 'cricket' ? 'cricket' : 'x01';
+    const current = leaderboardSort[mode];
+
+    if (current.col === col) {
+        current.dir = current.dir === 'desc' ? 'asc' : 'desc';
+    } else {
+        current.col = col;
+        // Pro jméno a nejrychlejší výhru (méně šipek = lépe) je přirozenější začít vzestupně
+        current.dir = (col === 'name' || col === 'fastestWinDarts') ? 'asc' : 'desc';
+    }
+    renderLeaderboard();
+}
+
+function sortLeaderboardRows(rows, col, dir) {
+    const mult = dir === 'asc' ? 1 : -1;
+
+    return [...rows].sort((a, b) => {
+        const valA = a[col];
+        const valB = b[col];
+
+        // Prázdné hodnoty (např. fastestWinDarts === null) vždy dolů
+        if (valA == null && valB == null) return 0;
+        if (valA == null) return 1;
+        if (valB == null) return -1;
+
+        if (typeof valA === 'string') {
+            return valA.localeCompare(valB, 'cs') * mult;
+        }
+        return (valA - valB) * mult;
+    });
+}
+
+function renderSortTh(label, col, currentSort) {
+    const isActive = currentSort.col === col;
+    const arrow = isActive ? (currentSort.dir === 'asc' ? ' ▲' : ' ▼') : '';
+    return `<th class="sortable${isActive ? ' active-sort' : ''}" onclick="handleLeaderboardSort('${col}')">${label}<span class="sort-arrow">${arrow}</span></th>`;
+}
+
 gameModeSelect.addEventListener('change', () => {
     const isCricket = gameModeSelect.value === 'cricket';
     doubleOutRow.style.display = isCricket ? 'none' : 'flex';
@@ -202,6 +246,9 @@ function renderLeaderboard() {
         );
         renderPodium(byWins);
 
+        const currentSort = leaderboardSort.cricket;
+        const sortedForTable = sortLeaderboardRows(joined, currentSort.col, currentSort.dir);
+
         const fastest = [...joined].filter(p => p.fastestWinDarts !== null).sort((a, b) => a.fastestWinDarts - b.fastestWinDarts)[0];
         const topEff = [...joined].filter(p => p.effNum > 0).sort((a, b) => b.effNum - a.effNum)[0];
         const topScore = [...joined].filter(p => p.bestScore > 0).sort((a, b) => b.bestScore - a.bestScore)[0];
@@ -233,19 +280,19 @@ function renderLeaderboard() {
 
         thead.innerHTML = `
       <tr>
-        <th>Hráč</th>
-        <th>Hry</th>
-        <th>Výhry</th>
-        <th>Efektivita</th>
-        <th>Nejrychlejší</th>
-        <th>Max skóre</th>
+        ${renderSortTh('Hráč', 'name', currentSort)}
+        ${renderSortTh('Hry', 'games', currentSort)}
+        ${renderSortTh('Výhry', 'wins', currentSort)}
+        ${renderSortTh('Efektivita', 'effNum', currentSort)}
+        ${renderSortTh('Nejrychlejší', 'fastestWinDarts', currentSort)}
+        ${renderSortTh('Max skóre', 'bestScore', currentSort)}
       </tr>
     `;
 
-        if (byWins.length === 0) {
+        if (sortedForTable.length === 0) {
             tbody.innerHTML = '<tr><td colspan="6" class="lb-empty">Zatím nejsou uloženi žádní hráči. Odehraj první hru!</td></tr>';
         } else {
-            tbody.innerHTML = byWins.map(p => `
+            tbody.innerHTML = sortedForTable.map(p => `
         <tr>
           <td><strong>${escapeHtml(p.name)}</strong></td>
           <td>${p.games}</td>
@@ -285,6 +332,9 @@ function renderLeaderboard() {
         );
         renderPodium(byWins);
 
+        const currentSort = leaderboardSort.x01;
+        const sortedForTable = sortLeaderboardRows(joined, currentSort.col, currentSort.dir);
+
         const topTriples = [...joined].sort((a, b) => b.t20t19 - a.t20t19)[0];
         const topMisses = [...joined].sort((a, b) => b.misses - a.misses)[0];
         const topTurn = [...joined].sort((a, b) => b.bestTurn - a.bestTurn)[0];
@@ -312,20 +362,20 @@ function renderLeaderboard() {
 
         thead.innerHTML = `
       <tr>
-        <th>Hráč</th>
-        <th>Hry</th>
-        <th>Výhry</th>
-        <th>Průměr</th>
-        <th>T20/T19</th>
-        <th>Zdi</th>
-        <th>Max kolo</th>
+        ${renderSortTh('Hráč', 'name', currentSort)}
+        ${renderSortTh('Hry', 'games', currentSort)}
+        ${renderSortTh('Výhry', 'wins', currentSort)}
+        ${renderSortTh('Průměr', 'avgNum', currentSort)}
+        ${renderSortTh('T20/T19', 't20t19', currentSort)}
+        ${renderSortTh('Zdi', 'misses', currentSort)}
+        ${renderSortTh('Max kolo', 'bestTurn', currentSort)}
       </tr>
     `;
 
-        if (byWins.length === 0) {
+        if (sortedForTable.length === 0) {
             tbody.innerHTML = '<tr><td colspan="7" class="lb-empty">Zatím nejsou uloženi žádní hráči. Odehraj první hru!</td></tr>';
         } else {
-            tbody.innerHTML = byWins.map(p => `
+            tbody.innerHTML = sortedForTable.map(p => `
         <tr>
           <td><strong>${escapeHtml(p.name)}</strong></td>
           <td>${p.games}</td>

@@ -1123,6 +1123,26 @@ select option:checked {
     color: #111;
     background: var(--accent) linear-gradient(0deg, var(--accent) 0%, var(--accent) 100%);
 }
+
+th.sortable {
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.15s ease;
+}
+
+th.sortable:hover {
+    color: var(--text);
+}
+
+th.sortable.active-sort {
+    color: var(--accent);
+}
+
+.sort-arrow {
+    font-size: 0.7em;
+    margin-left: 2px;
+}
+
 @media (max-width: 540px) {
     .records-grid {
         grid-template-columns: 1fr;
