@@ -606,4 +606,6 @@ function renderGame() {
 // =========================================================
 loadDatabase();
 renderPlayerInputs();
-renderLeaderboard();
+initDB().then(() => {
+    renderLeaderboard();
+});
