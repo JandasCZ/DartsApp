@@ -380,10 +380,10 @@ function getCheckoutSuggestion(score, dartsLeft, doubleOut) {
     if (doubleOut && (score > 170 || score === 1)) return null;
     if (!doubleOut && score > 180) return null;
 
-    // Preferované zavírací hody (u Double Out jen doubly + Bull)
+    // 1. Preferované zavírací hody (D20, D16, D12 na začátku)
     const finishDarts = [];
     if (doubleOut) {
-        const preferredDoubles = [20, 16, 8, 10, 12, 4, 18, 14, 6, 2, 19, 17, 15, 13, 11, 9, 7, 5, 3, 1];
+        const preferredDoubles = [16, 20, 12, 8, 10, 4, 18, 14, 6, 2, 19, 17, 15, 13, 11, 9, 7, 5, 3, 1];
         preferredDoubles.forEach(n => finishDarts.push({ label: `D${n}`, val: n * 2 }));
         finishDarts.push({ label: 'BULL', val: 50 });
     } else {
@@ -393,41 +393,39 @@ function getCheckoutSuggestion(score, dartsLeft, doubleOut) {
         for (let n = 20; n >= 1; n--) finishDarts.push({ label: `T${n}`, val: n * 3 });
     }
 
-    // Mapa pro rychlé dohledání posledního hodu
-    const finishMap = new Map();
-    finishDarts.forEach(d => {
-        if (!finishMap.has(d.val)) finishMap.set(d.val, d.label);
-    });
-
-    // Přípravné hody (nejdřív singly pro čisté 2-šipkové zavření, pak triply a středy)
+    // 2. Přípravné hody (singly > triply > středy > doubly)
     const setupDarts = [];
     for (let n = 20; n >= 1; n--) setupDarts.push({ label: `${n}`, val: n });
     for (let n = 20; n >= 1; n--) setupDarts.push({ label: `T${n}`, val: n * 3 });
     setupDarts.push({ label: 'BULL', val: 50 }, { label: '25', val: 25 });
     for (let n = 20; n >= 1; n--) setupDarts.push({ label: `D${n}`, val: n * 2 });
 
-    // 1 šipka
-    if (finishMap.has(score)) {
-        return [finishMap.get(score)];
-    }
-    if (dartsLeft < 2) return null;
+    const setupMap = new Map();
+    setupDarts.forEach(d => {
+        if (!setupMap.has(d.val)) setupMap.set(d.val, d.label);
+    });
 
-    // 2 šipky
-    for (const d1 of setupDarts) {
-        const rem = score - d1.val;
-        if (rem > 0 && finishMap.has(rem)) {
-            return [d1.label, finishMap.get(rem)];
+    // 1 šipka
+    const oneDart = finishDarts.find(d => d.val === score);
+    if (oneDart) return [oneDart.label];
+
+    // 2 šipky (vrátí se i při 1 šipce v ruce jako příprava na příští kolo)
+    for (const fin of finishDarts) {
+        const needed = score - fin.val;
+        if (needed > 0 && setupMap.has(needed)) {
+            return [setupMap.get(needed), fin.label];
         }
     }
-    if (dartsLeft < 3) return null;
 
     // 3 šipky
-    for (const d1 of setupDarts) {
-        if (d1.val >= score) continue;
-        for (const d2 of setupDarts) {
-            const rem = score - d1.val - d2.val;
-            if (rem > 0 && finishMap.has(rem)) {
-                return [d1.label, d2.label, finishMap.get(rem)];
+    for (const fin of finishDarts) {
+        const remAfterFin = score - fin.val;
+        if (remAfterFin <= 0) continue;
+
+        for (const d1 of setupDarts) {
+            const needed = remAfterFin - d1.val;
+            if (needed > 0 && setupMap.has(needed)) {
+                return [d1.label, setupMap.get(needed), fin.label];
             }
         }
     }
