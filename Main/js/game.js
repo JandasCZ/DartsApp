@@ -155,7 +155,7 @@ function handleThrow(points, label, isDouble, isWall = false, hitNum = 0, mult =
     const scoreBeforeThrow = player.score;
     const newScore = player.score - points;
 
-    if (scoreBeforeThrow >= 40) {
+    if (scoreBeforeThrow > 50) {
         state.turnScoringDarts += 1;
         state.turnScoringPoints += points;
     }
