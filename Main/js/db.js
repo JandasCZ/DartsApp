@@ -26,6 +26,45 @@ function saveDatabase() {
     localStorage.setItem(STORAGE_KEY_STATS, JSON.stringify(statsTable));
     localStorage.setItem(STORAGE_KEY_CRICKET_STATS, JSON.stringify(cricketStatsTable));
     localStorage.setItem(STORAGE_KEY_MATCHES, JSON.stringify(matchesTable));
+    syncDBToServer({
+        players: playersTable,
+        stats: statsTable,
+        cricketStats: cricketStatsTable,
+        matches: matchesTable
+    });
+}
+
+// Zavolá se jednou při startu aplikace (načte data.json ze serveru)
+async function initDB() {
+    try {
+        const res = await fetch('/api/db');
+        if (res.ok) {
+            const data = await res.json();
+            if (data) {
+                playersTable = data.players || [];
+                statsTable = data.stats || [];
+                cricketStatsTable = data.cricketStats || [];
+                matchesTable = data.matches || [];
+
+                // Propíšeme i do localStorage jako zálohu
+                localStorage.setItem(STORAGE_KEY_PLAYERS, JSON.stringify(playersTable));
+                localStorage.setItem(STORAGE_KEY_STATS, JSON.stringify(statsTable));
+                localStorage.setItem(STORAGE_KEY_CRICKET_STATS, JSON.stringify(cricketStatsTable));
+                localStorage.setItem(STORAGE_KEY_MATCHES, JSON.stringify(matchesTable));
+            }
+        }
+    } catch (err) {
+        console.warn('Server /api/db nedostupný, používám jen localStorage.', err);
+    }
+}
+
+// Přidej volání téhle funkce na konec tvé stávající funkce saveDB(db)
+function syncDBToServer(db) {
+    fetch('/api/db', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(db)
+    }).catch(err => console.warn('Nepodařilo se uložit do data.json:', err));
 }
 
 function getOrCreatePlayer(rawName) {
@@ -200,7 +239,9 @@ importFileInput.addEventListener('change', (e) => {
             matchesTable = Array.isArray(parsed.matches) ? parsed.matches : [];
             saveDatabase();
             renderPlayerInputs();
-            renderLeaderboard();
+            initDB().then(() => {
+                renderLeaderboard();
+            });
         } catch {
             alert('Nepodařilo se načíst JSON soubor.');
         }

@@ -6,3 +6,7 @@
         || Inicializace serveru ||
          npx live-server
         (Ukončení - ctrl+c)
+
+        || Nový Node.js server ||
+        (Databáze se už nemusí exportovat/importovat, nyní je na git pull/push systému)
+        node server.js
