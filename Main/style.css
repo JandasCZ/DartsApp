@@ -1143,6 +1143,14 @@ th.sortable.active-sort {
     margin-left: 2px;
 }
 
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    filter: none;
+    transform: none;
+    pointer-events: none;
+}
+
 @media (max-width: 540px) {
     .records-grid {
         grid-template-columns: 1fr;

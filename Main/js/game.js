@@ -368,6 +368,7 @@ document.getElementById('rematch-btn').addEventListener('click', () => {
 });
 
 function returnToMenu() {
+    if (state.finishedOrder.length > 0 && !state.winner) return;
     hideModalCompletely();
     gameScreen.style.display = 'none';
     setupScreen.style.display = 'flex';
@@ -462,7 +463,14 @@ function renderGame() {
         missBtn.style.display = 'block';
         hoverInfo.textContent = 'Klikni na plošku terče';
 
-        endGameBtn.style.display = (state.finishedOrder.length > 0 && !state.winner) ? 'block' : 'none';
+        const newGameBtn = document.getElementById('new-game-btn');
+        const canEndEarly = state.finishedOrder.length > 0 && !state.winner;
+
+        endGameBtn.style.display = canEndEarly ? 'block' : 'none';
+        newGameBtn.disabled = canEndEarly;
+        newGameBtn.title = canEndEarly
+            ? 'Rozehranou hru s uzavřeným pořadím nejdřív ukonči přes „Ukončit hru?“'
+            : '';
         if (state.gameMode !== 'cricket' && completedRounds >= threshold && !state.winner && state.finishedOrder.length === 0) {
             bullsBtn.style.display = 'block';
             if (state.bullsPending) {
