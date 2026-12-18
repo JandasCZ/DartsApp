@@ -1,6 +1,7 @@
 // =========================================================
 // DATABÁZOVÁ VRSTVA (players, stats [x01], cricketStats, matches)
 // =========================================================
+const SHEETS_API_URL = 'https://script.google.com/macros/s/AKfycbxfsq58t7oNCmy7FOssiTbWNcJAsmXdWSIR5hu1BO5H0lj6xP99edbPnp70dGQYxM9Y/exec';
 let playersTable = [];
 let statsTable = [];
 let cricketStatsTable = [];
@@ -34,13 +35,19 @@ function saveDatabase() {
     });
 }
 
-// Zavolá se jednou při startu aplikace (načte data.json ze serveru)
+// Zavolá se jednou při startu aplikace (načte data z Google Sheets)
 async function initDB() {
     try {
-        const res = await fetch('/api/db');
+        const res = await fetch(SHEETS_API_URL);
         if (res.ok) {
             const data = await res.json();
-            if (data) {
+            if (data && Array.isArray(data.players)) {
+                // Pokud je tabulka úplně prázdná, ale lokálně už máme data, nic nepřepisujeme
+                if (data.players.length === 0 && playersTable.length > 0) {
+                    console.warn('Google Sheet je prázdný, ponechávám lokální data.');
+                    return;
+                }
+
                 playersTable = data.players || [];
                 statsTable = data.stats || [];
                 cricketStatsTable = data.cricketStats || [];
@@ -54,17 +61,18 @@ async function initDB() {
             }
         }
     } catch (err) {
-        console.warn('Server /api/db nedostupný, používám jen localStorage.', err);
+        console.warn('Google Sheets API nedostupné, používám jen localStorage.', err);
     }
 }
 
-// Přidej volání téhle funkce na konec tvé stávající funkce saveDB(db)
+// Odešle celou databázi do Google Sheets
 function syncDBToServer(db) {
-    fetch('/api/db', {
+    fetch(SHEETS_API_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        // text/plain je schválně: obejde CORS preflight, který Google Apps Script nepodporuje
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(db)
-    }).catch(err => console.warn('Nepodařilo se uložit do data.json:', err));
+    }).catch(err => console.warn('Nepodařilo se uložit do Google Sheets:', err));
 }
 
 function getOrCreatePlayer(rawName) {
@@ -241,6 +249,7 @@ importFileInput.addEventListener('change', (e) => {
             renderPlayerInputs();
             initDB().then(() => {
                 renderLeaderboard();
+                renderPlayerInputs();
             });
         } catch {
             alert('Nepodařilo se načíst JSON soubor.');
