@@ -61,7 +61,21 @@ const server = http.createServer((req, res) => {
     }
 
     // 3) Statické soubory (HTML, CSS, JS...)
-    const cleanUrl = req.url.split('?')[0];
+    const cleanUrl = (req.url || '/').split('?')[0];
+
+    if (cleanUrl === '/test' || cleanUrl === '/test/') {
+        fs.readFile(path.join(__dirname, 'index.html'), (err, content) => {
+            if (err) {
+                res.writeHead(500);
+                res.end('Chyba při načítání testovací stránky');
+                return;
+            }
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+            res.end(content);
+        });
+        return;
+    }
+
     const filePath = path.join(__dirname, cleanUrl === '/' ? 'index.html' : cleanUrl);
     const ext = path.extname(filePath);
 

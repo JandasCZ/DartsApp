@@ -18,10 +18,17 @@ const BOARD_RADIUS_CM = 22.5;
 const SCORING_RADIUS_SVG = 186; // vnější okraj Double prstence
 const CRICKET_TARGETS = [20, 19, 18, 17, 16, 15, 25];
 
-const STORAGE_KEY_PLAYERS = 'darts_db_players';
-const STORAGE_KEY_STATS = 'darts_db_stats';
-const STORAGE_KEY_MATCHES = 'darts_db_matches';
-const STORAGE_KEY_CRICKET_STATS = 'darts_db_cricket_stats';
+const IS_TEST_ENV =
+    window.location.pathname.startsWith('/test') ||
+    new URLSearchParams(window.location.search).get('env') === 'test';
+
+const ENV_SUFFIX = IS_TEST_ENV ? '_test' : '';
+
+const STORAGE_KEY_PLAYERS = `darts_db_players${ENV_SUFFIX}`;
+const STORAGE_KEY_STATS = `darts_db_stats${ENV_SUFFIX}`;
+const STORAGE_KEY_MATCHES = `darts_db_matches${ENV_SUFFIX}`;
+const STORAGE_KEY_CRICKET_STATS = `darts_db_cricket_stats${ENV_SUFFIX}`;
+
 let activeLeaderboardTab = 'x01'; // 'x01' | 'cricket'
 
 const NS = 'http://www.w3.org/2000/svg';

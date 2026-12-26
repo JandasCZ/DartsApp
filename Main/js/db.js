@@ -1,7 +1,9 @@
 // =========================================================
 // DATABÁZOVÁ VRSTVA (players, stats [x01], cricketStats, matches)
 // =========================================================
-const SHEETS_API_URL = 'https://script.google.com/macros/s/AKfycbxfsq58t7oNCmy7FOssiTbWNcJAsmXdWSIR5hu1BO5H0lj6xP99edbPnp70dGQYxM9Y/exec';
+const SHEETS_API_URL_PROD = 'https://script.google.com/macros/s/AKfycbxfsq58t7oNCmy7FOssiTbWNcJAsmXdWSIR5hu1BO5H0lj6xP99edbPnp70dGQYxM9Y/exec';
+const SHEETS_API_URL_TEST = 'https://script.google.com/macros/s/AKfycbxoCuz_IaFlmAl08Ld3zKp0PqiVDifP0XNWMkA3xwYjp8TcIjMOnDb4jIwqy8xDYt2T/exec';
+const SHEETS_API_URL = IS_TEST_ENV ? SHEETS_API_URL_TEST : SHEETS_API_URL_PROD;
 let playersTable = [];
 let statsTable = [];
 let cricketStatsTable = [];
